@@ -1,0 +1,18 @@
+{{- if .Values.dnsResolver.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "common.names.fullname" . }}-dns-resolver
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    app: {{ include "common.names.fullname" . }}
+    {{- include "common.labels.standard" . | nindent 4 }}
+spec:
+  selector:
+    app: {{ include "common.names.fullname" . }}-dns-resolver
+  ports:
+    - name: http
+      port: {{ .Values.dnsResolver.port }}
+      protocol: TCP
+{{- end }}

@@ -1,0 +1,7 @@
+apiVersion: v2
+name: dns-resolver
+version: 0.1.0
+dependencies:
+  - name: common
+    version: 2.0.7
+    repository: https://artifactory.at.ivi.ru/artifactory/ivi-helm-virt

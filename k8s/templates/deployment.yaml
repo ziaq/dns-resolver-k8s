@@ -1,0 +1,64 @@
+{{- if .Values.dnsResolver.enabled }}
+---
+apiVersion: {{ include "common.capabilities.deployment.apiVersion" . }}
+kind: Deployment
+metadata:
+  name: {{ template "common.names.fullname" . }}-dns-resolver
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    app: {{ template "common.names.fullname" . }}
+spec:
+  replicas: {{ .Values.dnsResolver.replicas }}
+  selector:
+    matchLabels:
+      app: {{ template "common.names.fullname" . }}-dns-resolver
+  template:
+    metadata:
+      labels:
+        {{- include "common.labels.standard" . | nindent 8 }}
+        app: {{ template "common.names.fullname" . }}-dns-resolver
+        deployId: {{ .Values.deploy_id }}
+    spec:
+      automountServiceAccountToken: true
+      serviceAccountName: {{ template "common.names.fullname" . }}
+      imagePullSecrets:
+        - name: gitlab-registry.dev.ivi.ru-gitlab-ci
+      containers:
+        - name: {{ template "common.names.fullname" . }}-dns-resolver
+          image: {{ .Values.dnsResolver.image_name }}:{{ .Values.dnsResolver.image_tag }}
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: {{ .Values.dnsResolver.port }}
+              protocol: TCP
+          env:
+            - name: PORT
+              value: {{ .Values.dnsResolver.port | quote }}
+            - name: HOST
+              value: "0.0.0.0"
+            - name: NODE_ENV
+              value: "production"
+            - name: DNS_TIMEOUT
+              value: {{ .Values.dnsResolver.dns_timeout | quote }}
+            - name: DNS_RETRY_ATTEMPTS
+              value: {{ .Values.dnsResolver.dns_retry_attempts | quote }}
+            - name: DNS_CONCURRENT_LIMIT
+              value: {{ .Values.dnsResolver.dns_concurrent_limit | quote }}
+            - name: TZ
+              value: Europe/Moscow
+            - name: NAMESPACE
+              value: {{ .Release.Namespace | quote }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.dnsResolver.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: {{ .Values.dnsResolver.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources: {{- toYaml .Values.dnsResolver.resources | nindent 12 }}
+{{- end }}

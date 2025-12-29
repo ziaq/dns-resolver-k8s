@@ -1,0 +1,36 @@
+default:
+  tags:
+    - docker
+
+
+build-image:
+  variables:
+    IMGNAME: dns-resolver
+    IMAGE_TAG: 1.0.0
+    BUILD_OPTS: --build-arg CODE_VERSION=$CI_COMMIT_REF_NAME
+    DOCKERPATH: .
+
+docker-clean:
+  variables:
+    REPO: $CI_PROJECT_PATH/dns-resolver
+
+stages:
+  - linter
+  - build
+  - clean
+  - tag
+  - create_manifest
+
+include:
+  - project: 'pub/gitlab_pipelines'
+    file: 'tag.yml'
+  - project: 'pub/gitlab_pipelines'
+    file: 'docker/build-image.yml'
+  - project: 'pub/gitlab_pipelines'
+    file: 'docker/docker-dind.yml'
+  - project: 'pub/gitlab_pipelines'
+    file: '/docker/docker-clean.yml'
+  - project: 'pub/gitlab_pipelines'
+    file: 'k8s/helm-lint-ivi.yml'
+  - project: 'pub/gitlab_pipelines'
+    file: 'k8s/manifest-create.yml'

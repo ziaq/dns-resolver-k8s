@@ -1,0 +1,22 @@
+deploy_id: init
+
+tag: master
+
+env: staging
+
+dnsResolver:
+  enabled: true
+  replicas: 1
+  image_name: gitlab-registry.dev.ivi.ru/rbelyaev/dns-resolver
+  image_tag: 1.0.0
+  port: 8080
+  dns_timeout: "5000"
+  dns_retry_attempts: "3"
+  dns_concurrent_limit: "50"
+  resources:
+    requests:
+      cpu: "1"
+      memory: "1Gi"
+    limits:
+      cpu: "1"
+      memory: "1Gi"
