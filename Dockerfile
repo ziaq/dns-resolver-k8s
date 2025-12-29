@@ -6,6 +6,7 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 COPY tsconfig.json ./
+COPY .npmrc ./
 
 # Install all dependencies (including dev for TypeScript)
 RUN npm ci
@@ -23,6 +24,7 @@ WORKDIR /app
 
 # Copy package files
 COPY package*.json ./
+COPY .npmrc ./
 
 # Install production dependencies only
 RUN npm ci --only=production && \
@@ -48,10 +50,10 @@ COPY --chown=nodejs:nodejs package.json ./
 USER nodejs
 
 # Expose port
-EXPOSE 3000
+EXPOSE 8080
 
 # Environment variables (defaults, override with ConfigMap in Kubernetes)
-ENV PORT=3000 \
+ENV PORT=8080 \
     HOST=0.0.0.0 \
     NODE_ENV=production \
     DNS_TIMEOUT=5000 \
@@ -61,7 +63,7 @@ ENV PORT=3000 \
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"
+  CMD node -e "require('http').get('http://localhost:8080/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"
 
 # Start application
 CMD ["node", "dist/server.js"]
